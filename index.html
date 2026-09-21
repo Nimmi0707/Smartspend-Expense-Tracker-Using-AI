@@ -1,0 +1,704 @@
+<!<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartSpend 💸 - AI Expense Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <i class="fas fa-chart-line"></i>
+                    SmartSpend 💸
+                </h1>
+                <p class="app-subtitle">Track Smarter with AI</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="navigation">
+            <div class="nav-tabs">
+
+                <button class="nav-tab active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </button>
+
+                <button class="nav-tab" data-tab="add-expense">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Expense
+                </button>
+
+                <button class="nav-tab" data-tab="insights">
+                    <i class="fas fa-brain"></i>
+                    AI Insights
+                </button>
+
+                <button class="nav-tab" data-tab="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    Reports
+                </button>
+
+                <button class="nav-tab" data-tab="settings">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </button>
+
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+
+                <div class="dashboard-grid">
+
+                    <!-- Summary Cards -->
+                    <div class="summary-cards">
+
+                        <div class="summary-card">
+                            <div class="card-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+
+                            <div class="card-content">
+                                <h3>Total Monthly</h3>
+                                <p class="card-value" id="totalMonthly">₹0.00</p>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="card-icon">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+
+                            <div class="card-content">
+                                <h3>Daily Average</h3>
+                                <p class="card-value" id="dailyAverage">₹0.00</p>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="card-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+
+                            <div class="card-content">
+                                <h3>Top Category</h3>
+                                <p class="card-value" id="topCategory">-</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="charts-section">
+
+                        <div class="chart-container">
+                            <h3>Expense Breakdown</h3>
+                            <canvas id="pieChart"></canvas>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3>Monthly Trend</h3>
+                            <canvas id="barChart"></canvas>
+                        </div>
+
+                    </div>
+
+                    <!-- Recent Expenses -->
+                    <div class="recent-expenses">
+                        <h3>Recent Expenses</h3>
+
+                        <div class="expenses-list" id="recentExpensesList">
+                            <p class="no-data">
+                                No expenses yet. Add your first expense!
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- Add Expense Tab -->
+            <div id="add-expense" class="tab-content">
+
+                <div class="expense-form-container">
+
+                    <h2>Add New Expense</h2>
+
+                    <form id="expenseForm" class="expense-form">
+
+                        <div class="form-group">
+                            <label for="expenseTitle">Expense Title</label>
+                            <input
+                                type="text"
+                                id="expenseTitle"
+                                placeholder="e.g., Grocery shopping"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expenseAmount">Amount (₹)</label>
+                            <input
+                                type="number"
+                                id="expenseAmount"
+                                step="0.01"
+                                placeholder="0.00"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expenseDate">Date</label>
+                            <input
+                                type="date"
+                                id="expenseDate"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expenseCategory">Category</label>
+
+                            <select id="expenseCategory" required>
+
+                                <option value="">
+                                    Select or let AI suggest...
+                                </option>
+
+                                <option value="Food">Food</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Bills">Bills</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Health">Health</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button
+                                type="button"
+                                id="aiSuggestBtn"
+                                class="btn btn-secondary"
+                            >
+                                <i class="fas fa-magic"></i>
+                                AI Suggest Category
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                            >
+                                <i class="fas fa-plus"></i>
+                                Add Expense
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- All Expenses Table -->
+                <div class="expenses-table-container">
+
+                    <div class="table-header">
+
+                        <h3>All Expenses</h3>
+
+                        <div class="search-container">
+                            <input
+                                type="text"
+                                id="searchExpenses"
+                                placeholder="Search expenses..."
+                            >
+                            <i class="fas fa-search"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table id="expensesTable" class="expenses-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="expensesTableBody">
+
+                                <tr class="no-data-row">
+                                    <td colspan="5">
+                                        No expenses found
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- AI Insights Tab -->
+            <div id="insights" class="tab-content">
+
+                <div class="insights-container">
+
+                    <h2>AI-Powered Insights</h2>
+
+                    <div class="insights-header">
+
+                        <p>
+                            Get personalized spending insights based on your
+                            expense patterns
+                        </p>
+
+                        <button
+                            id="generateInsightsBtn"
+                            class="btn btn-primary"
+                        >
+                            <i class="fas fa-brain"></i>
+                            Generate Insights
+                        </button>
+
+                    </div>
+
+                    <div id="insightsContent" class="insights-content">
+
+                        <div class="insights-placeholder">
+
+                            <i class="fas fa-lightbulb"></i>
+
+                            <p>
+                                Click "Generate Insights" to get AI-powered
+                                analysis of your spending habits
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Reports Tab -->
+            <div id="reports" class="tab-content">
+
+                <div class="reports-container">
+
+                    <h2>Reports & Summaries</h2>
+
+                    <div class="reports-section">
+
+                        <div class="report-card">
+
+                            <h3>Daily Summary</h3>
+
+                            <div
+                                id="dailySummary"
+                                class="report-content"
+                            >
+                                <p class="no-data">
+                                    No daily summary available
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="report-card">
+
+                            <h3>Weekly Summary</h3>
+
+                            <div
+                                id="weeklySummary"
+                                class="report-content"
+                            >
+                                <p class="no-data">
+                                    No weekly summary available
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+
+                <div class="settings-container">
+
+                    <h2>Settings</h2>
+
+                    <div class="settings-section">
+
+                        <!-- AI Configuration -->
+                        <div class="setting-group">
+
+                            <h3>AI Configuration</h3>
+
+                            <div class="ai-info">
+
+                                <div class="info-card">
+
+                                    <h4>🤖 Free AI Options Available</h4>
+
+                                    <p>
+                                        SmartSpend includes multiple AI services
+                                        for expense categorization:
+                                    </p>
+
+                                    <ul>
+                                        <li>
+                                            <strong>Local AI:</strong>
+                                            Works instantly, no setup required
+                                        </li>
+
+                                        <li>
+                                            <strong>Smart Local AI:</strong>
+                                            Built-in keyword and pattern-based categorization with no API key
+                                        </li>
+
+                                        <li>
+                                            <strong>Hugging Face:</strong>
+                                            Optional advanced AI classification using your own token
+                                        </li>
+                                    </ul>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="apiKey">
+                                    Hugging Face API Token (Optional)
+                                </label>
+
+                                <input
+                                    type="password"
+                                    id="apiKey"
+                                    placeholder="Enter your Hugging Face token (optional)"
+                                >
+
+                                <small>
+                                    <strong>How to get a free API key:</strong><br>
+
+                                    1. Visit
+                                    <a
+                                        href="https://huggingface.co"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        huggingface.co
+                                    </a>
+                                    <br>
+
+                                    2. Sign up for a free account<br>
+
+                                    3. Go to Settings → Access Tokens<br>
+
+                                    4. Create a new token with "Read" permissions<br>
+
+                                    5. Copy and paste it here
+                                </small>
+
+                            </div>
+
+
+                            <div class="ai-status" id="aiStatus">
+
+                                <div class="status-item">
+
+                                    <span class="status-indicator active"></span>
+
+                                    <span>
+                                        Local AI: Ready
+                                    </span>
+
+                                </div>
+
+
+                                <div class="status-item">
+
+                                    <span class="status-indicator active"></span>
+
+                                    <span>
+                                        uClassify: Ready
+                                    </span>
+
+                                </div>
+
+
+                                <div
+                                    class="status-item"
+                                    id="hfStatus"
+                                >
+
+                                    <span class="status-indicator inactive"></span>
+
+                                    <span>
+                                        Hugging Face: Not configured
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Appearance -->
+                        <div class="setting-group">
+
+                            <h3>Appearance</h3>
+
+                            <div class="toggle-group">
+
+                                <label for="darkMode">
+                                    Dark Mode
+                                </label>
+
+                                <input
+                                    type="checkbox"
+                                    id="darkMode"
+                                    class="toggle"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Data Management -->
+                        <div class="setting-group">
+
+                            <h3>Data Management</h3>
+
+                            <div class="button-group">
+
+                                <button
+                                    id="exportCsvBtn"
+                                    class="btn btn-secondary"
+                                >
+                                    <i class="fas fa-download"></i>
+                                    Export CSV
+                                </button>
+
+
+                                <button
+                                    id="exportJsonBtn"
+                                    class="btn btn-secondary"
+                                >
+                                    <i class="fas fa-download"></i>
+                                    Export JSON
+                                </button>
+
+
+                                <button
+                                    id="importJsonBtn"
+                                    class="btn btn-secondary"
+                                >
+                                    <i class="fas fa-upload"></i>
+                                    Import JSON
+                                </button>
+
+
+                                <input
+                                    type="file"
+                                    id="importFile"
+                                    accept=".json"
+                                    style="display: none;"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Danger Zone -->
+                        <div class="setting-group">
+
+                            <h3>Danger Zone</h3>
+
+                            <button
+                                id="resetDataBtn"
+                                class="btn btn-danger"
+                            >
+                                <i class="fas fa-trash"></i>
+                                Reset All Data
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- Edit Expense Modal -->
+    <div id="editModal" class="modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h3>Edit Expense</h3>
+
+                <span class="close">&times;</span>
+
+            </div>
+
+
+            <form
+                id="editExpenseForm"
+                class="expense-form"
+            >
+
+                <input
+                    type="hidden"
+                    id="editExpenseId"
+                >
+
+
+                <div class="form-group">
+
+                    <label for="editExpenseTitle">
+                        Expense Title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="editExpenseTitle"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="editExpenseAmount">
+                        Amount (₹)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="editExpenseAmount"
+                        step="0.01"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="editExpenseDate">
+                        Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="editExpenseDate"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="editExpenseCategory">
+                        Category
+                    </label>
+
+                    <select
+                        id="editExpenseCategory"
+                        required
+                    >
+
+                        <option value="Food">Food</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Bills">Bills</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Health">Health</option>
+                        <option value="Other">Other</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="cancelEdit"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Update Expense
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
